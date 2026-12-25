@@ -1,0 +1,27 @@
+name: "Camera test / 实机测试"
+description: "Share results from a real board, including unsuccessful attempts."
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Try the [first-photo checklist](https://github.com/PansaLegrand/OpenPhoneRig/blob/main/docs/setup.md#4-check-the-first-photos).
+        A text report is enough. Please keep credentials, private logs and photos out of the report.
+        只需文字说明，不要上传凭证、私人照片或完整日志。
+  - type: input
+    id: board
+    attributes:
+      label: "Board and camera model / 开发板与摄像头型号"
+      placeholder: "NWI1249 and OV2640"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: "Project version and Arduino settings / 项目版本和 Arduino 设置"
+  - type: textarea
+    id: results
+    attributes:
+      label: "What worked? / 哪些步骤成功了？"
+      description: "Were 101 and 202 readable in order? Were all four corners visible? Did the board reconnect after a power cycle? Mention the first step that failed."
+    validations:
+      required: true

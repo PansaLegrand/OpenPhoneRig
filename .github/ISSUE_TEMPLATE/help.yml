@@ -1,0 +1,33 @@
+name: "Setup help or bug report / 使用问题"
+description: "Stuck on a step or seeing unexpected behavior? English or Chinese welcome."
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report is public. Remove network names, passwords, tokens and private pictures.
+        请勿公开密码、令牌、网络名称或私人照片。
+        [Report security concerns privately](https://github.com/PansaLegrand/OpenPhoneRig/security/advisories/new).
+  - type: dropdown
+    id: mode
+    attributes:
+      label: "Where did you get stuck? / 哪一步遇到了问题？"
+      options:
+        - Browser demo
+        - Installation or local simulator
+        - Pairing or uploading the camera software
+        - Taking pictures with a real camera
+        - API or optional AI description
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: "What did you try and what happened? / 你做了什么，看到了什么？"
+      description: "Include the guide step and any error text with personal details removed."
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: "Computer, browser and version if known / 电脑、浏览器和版本"
