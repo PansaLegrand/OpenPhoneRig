@@ -2,7 +2,7 @@
 
 [README](../README.md) · [中文说明](../README.zh-CN.md)
 
-The device initiates the connection. No port needs to be opened on the board. One server accepts one device and one pending capture. The demo uses the same protocol with an ephemeral device token and a loopback-only console.
+The device initiates the connection. No port needs to be opened on the board. One server accepts one device and one pending capture. The local simulator uses the same protocol with an ephemeral device token and a loopback-only console. The public browser demo only displays embedded examples. It has no API.
 
 ## Operator API
 
@@ -22,7 +22,16 @@ curl -fsS http://127.0.0.1:3000/api/status
 curl -fsS -X POST http://127.0.0.1:3000/api/capture -o test-frame.jpg
 ```
 
-For a paired server, use the Node helper in the README or the equivalent request below. Use the configured LAN address and protocol. A private CA may require a dedicated TLS client as in [src/inspect.js](../src/inspect.js).
+For a paired server, save this example as `example.js` in the project root. With the server running, use a second terminal to run `node --env-file=.env example.js`. The helper uses the configured host, port, operator token and optional private CA. It returns a Buffer.
+
+```js
+import { capture } from './src/inspect.js'
+
+const jpeg = await capture(process.env)
+console.log(jpeg.length)
+```
+
+To integrate with another application, use the equivalent request below. Set `serverURL` to the address printed by the server. A private CA may require a dedicated TLS client as in [src/inspect.js](../src/inspect.js).
 
 ```js
 const response = await fetch(new URL('/api/capture', serverURL), {
@@ -48,6 +57,18 @@ Failures return `{"error":"code"}`. There is no last-frame fallback.
 | 502 | invalid_frame / disconnected | Wait for reconnection and request a fresh frame |
 | 503 | offline | Wait for online status |
 | 504 | timeout | The 15-second deadline ended the old session. Check connectivity |
+
+## Optional image description
+
+The local camera works without AI. If you want a description, set `OPENAI_API_KEY` and an image-capable `OPENAI_MODEL` in your private `.env`. Run the following in a second terminal while the paired server is running. Use a harmless test screen and hide notifications.
+
+```sh
+npm run inspect -- --allow-upload
+```
+
+This requests **a new photo** and sends it to the [OpenAI Responses API](https://developers.openai.com/api/docs/guides/images-vision). It does not use the old preview. Charges may apply. The command checks your permission flag and settings before capture. It prints the model's text and never runs instructions from the picture. Automated tests use a mock response.
+
+可选的 AI 识图功能需要在本地 `.env` 中设置 `OPENAI_API_KEY` 和支持图片输入的 `OPENAI_MODEL`。实机服务运行时，在另一个命令窗口执行上面的命令。它会**重新拍照并把新照片发送给 OpenAI**，可能产生费用。请先隐藏通知和私人信息。未添加授权参数时不会拍摄或上传。自动化测试使用模拟响应。
 
 ## Device wire format
 

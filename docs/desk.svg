@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="398" viewBox="0 0 960 398" role="img" aria-labelledby="title">
+  <title id="title">A phone under an overhead camera connected by Wi-Fi to a computer</title>
+  <defs>
+    <linearGradient id="light" x2="0" y2="1"><stop stop-color="#ff8044" stop-opacity=".25"/><stop offset="1" stop-color="#ff8044" stop-opacity=".04"/></linearGradient>
+    <linearGradient id="phone" x1="0" y1="0" x2=".25" y2="1"><stop stop-color="#ffd597"/><stop offset=".58" stop-color="#ff7741"/><stop offset="1" stop-color="#ad3116"/></linearGradient>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#dfe2e5"/></pattern>
+  </defs>
+  <rect width="960" height="398" rx="24" fill="#f6f7f8"/>
+  <rect x="20" y="20" width="920" height="354" fill="url(#dots)"/>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M55 338H905" stroke="#a6abb0" stroke-width="2"/>
+    <path fill="url(#light)" d="M276 139 172 315h239L294 139Z"/>
+    <path d="m276 140-105 173m124-173 115 173" fill="none" stroke="#df6134" stroke-width="2" stroke-dasharray="6 7"/>
+    <path d="M124 322V81h160v37" fill="none" stroke="#30343c" stroke-width="14"/>
+    <path d="M124 314V83h158" fill="none" stroke="#686e78" stroke-width="4"/>
+    <path d="M73 336v-8l17-12h67l18 12v8Z" fill="#34383f"/>
+    <circle cx="124" cy="81" r="17" fill="#20252a"/><circle cx="124" cy="81" r="7" fill="#aeafb2"/>
+    <rect x="239" y="106" width="94" height="24" rx="6" fill="#354644"/>
+    <path d="M242 115H93q-24 0-24 24v157q0 12-11 12H36" stroke="#676f79" stroke-width="4" fill="none"/>
+    <path d="M33 303h16v11H33z" fill="#444b55"/>
+    <path d="M249 113h11m-11 6h11m51-6h11m-11 6h11" stroke="#f4c475" stroke-width="3"/>
+    <rect x="267" y="110" width="38" height="34" rx="7" fill="#1b1f25"/>
+    <rect x="269" y="132" width="34" height="5" rx="2.5" fill="#fc662f"/>
+    <path d="M178 317 218 286h160l28 28v11q0 10-14 10H191q-13 0-13-9Z" fill="#1e2329"/>
+    <path d="M180 314 218 286h156l31 28q5 8-11 8H190q-14 0-10-8Z" fill="#444853" stroke="#1e2329" stroke-width="3"/>
+    <path d="M196 315 221 292h148l23 23Z" fill="url(#phone)"/>
+    <path d="M362 113h46m86 0h43q22 0 22 23v45" stroke="#a1a8af" fill="none" stroke-width="3" stroke-dasharray="5 8"/>
+    <path d="M552 174l7 9 7-9" stroke="#a1a8af" fill="none" stroke-width="3"/>
+    <path d="M423 103q27-25 54 0m-45 10q18-17 36 0m-26 10q8-7 16 0" stroke="#cc441c" fill="none" stroke-width="6"/>
+    <circle cx="450" cy="133" r="4" fill="#cc441c"/>
+    <rect x="587" y="126" width="278" height="190" rx="15" fill="#23272e"/>
+    <rect x="598" y="137" width="256" height="166" rx="6" fill="#fff"/>
+    <rect x="609" y="150" width="234" height="14" rx="4" fill="#eceef1"/>
+    <circle cx="619" cy="157" r="4" fill="#e94d20"/>
+    <rect x="609" y="174" width="137" height="115" rx="6" fill="#34383e"/>
+    <rect x="654" y="181" width="49" height="101" rx="8" fill="url(#phone)" stroke="#17191c" stroke-width="4"/>
+    <path d="M663 249h31m-20-61h10" stroke="#fff" stroke-width="4"/>
+    <rect x="757" y="181" width="86" height="24" rx="6" fill="#da441e"/>
+    <path d="M781 193h38" stroke="#fff" stroke-width="4"/>
+    <path d="M761 224h73m-73 14h54m-54 14h65" stroke="#d3d7db" stroke-width="6"/>
+    <path d="M567 314h318q8 0 5 8l-8 12H570l-8-12q-3-8 5-8Z" fill="#6e757c"/>
+    <path d="M695 318h62" stroke="#bbbfc4" stroke-width="7"/>
+  </g>
+  <g fill="#b93914" stroke="#f6f7f8" stroke-width="5">
+    <circle cx="292" cy="245" r="23"/><circle cx="285" cy="48" r="23"/><circle cx="725" cy="86" r="23"/>
+  </g>
+  <g fill="#fff" text-anchor="middle" font-family="sans-serif" font-size="23" font-weight="700">
+    <text x="292" y="253">1</text><text x="285" y="56">2</text><text x="725" y="94">3</text>
+  </g>
+</svg>
