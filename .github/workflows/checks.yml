@@ -1,5 +1,12 @@
 name: OpenPhoneRig checks
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -21,6 +28,26 @@ jobs:
         run: |
           npx playwright install --with-deps chromium
           npm run test:ui
+      - name: Package tested demo
+        if: matrix.node == 24 && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+  pages:
+    name: Publish browser demo
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: node
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
   firmware:
     runs-on: ubuntu-latest
     timeout-minutes: 30

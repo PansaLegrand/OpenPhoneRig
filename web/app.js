@@ -1,6 +1,11 @@
 const $ = id => document.getElementById(id)
 const strings = {
   en: {
+    preview: 'Browser demo', ready: 'Demo ready', sample: 'Sample phone', code: 'Test code', viewed: 'Viewed at',
+    samplePhoto: 'Simulated phone screen with test code', about: 'See the project',
+    browserOnly: 'No camera access needed.',
+    tryNext: 'Select Capture frame to change the test code from 101 to 202. Rotate the preview or download the picture.',
+    success: 'The code changed to 202. Capture again to return to 101, or download the picture.',
     guide: 'Quick guide', console: 'Camera console', online: 'Device online', offline: 'Device offline',
     waiting: 'Connecting', unknown: 'Server offline', locked: 'Locked', unlock: 'Connect to your camera',
     simulator: 'Camera simulator', device: 'ESP32-S3 Mini CAM', local: 'Local WebSocket',
@@ -18,6 +23,11 @@ const strings = {
     failed: 'Capture failed. Please try again.', stale: 'Showing the previous frame.'
   },
   zh: {
+    preview: '在线演示', ready: '演示就绪', sample: '示例手机', code: '测试码', viewed: '查看时间',
+    samplePhoto: '模拟手机屏幕，测试码为', about: '查看项目',
+    browserOnly: '仅使用两张示例图片，无需摄像头权限。',
+    tryNext: '点击「拍摄画面」，测试码会从 101 变成 202。你还可以旋转预览或下载图片。',
+    success: '测试码已变为 202。再次拍摄即可回到 101，也可以下载这张图。',
     guide: '快速指南', console: '相机控制台', online: '设备在线', offline: '设备离线',
     waiting: '连接中', unknown: '服务离线', locked: '待授权', unlock: '请先连接相机',
     simulator: '模拟摄像头', device: 'ESP32-S3 Mini CAM', local: '本地 WebSocket',
@@ -34,7 +44,17 @@ const strings = {
     failed: '拍摄失败，请重试。', stale: '当前显示的是上一次拍摄的画面。'
   }
 }
-let language = localStorage.getItem('rig-language') || (navigator.language.startsWith('zh') ? 'zh' : 'en')
+// Only the self-contained browser demo embeds samples. The local console uses the server.
+const samples = JSON.parse($('samples')?.textContent ?? 'null')
+const currentCode = () => count % 2 ? '101' : '202'
+const repository = 'https://github.com/PansaLegrand/OpenPhoneRig'
+let language = navigator.language.startsWith('zh') ? 'zh' : 'en'
+try {
+  const saved = localStorage.getItem('rig-language')
+  if (Object.hasOwn(strings, saved)) language = saved
+} catch { /* Storage can be disabled in a private window. */ }
+const preferred = new URLSearchParams(location.hash.slice(1)).get('lang')
+if (samples && Object.hasOwn(strings, preferred)) language = preferred
 let token = ''
 let status = 'waiting'
 let demo = false
@@ -46,7 +66,8 @@ let angle = 0
 let url
 let pollId = 0
 let timer
-const t = key => strings[language][key] || strings[language].failed
+const demoLabels = { console: 'preview', guide: 'about', online: 'ready', simulator: 'sample', local: 'browserOnly', latency: 'code', time: 'viewed' }
+const t = key => strings[language][samples && demoLabels[key] || key] || strings[language].failed
 const headers = () => token ? { Authorization: 'Bearer ' + token } : {}
 
 function update() {
@@ -56,17 +77,21 @@ function update() {
   for (const lang of ['en', 'zh']) $(lang).setAttribute('aria-pressed', String(lang === language))
   const guide = document.querySelector('nav a')
   guide.setAttribute('aria-label', t('guide'))
-  guide.href = '/guide#' + language
-  $('pair').hidden = status !== 'locked'
+  guide.href = samples
+    ? repository + (language === 'zh' ? '/blob/main/README.zh-CN.md' : '#readme')
+    : '/guide#' + language
+  if (!samples) $('pair').hidden = status !== 'locked'
   $('status').textContent = t(status)
   $('status').className = status === 'online' ? 'online' : ''
   $('device').textContent = t(demo ? 'simulator' : 'device')
   $('connection').textContent = demo ? t('local') : 'OV2640  ·  ' + (location.protocol === 'https:' ? 'WSS' : 'WS')
-  $('note').textContent = t(demo ? 'noteDemo' : 'note')
+  $('note').textContent = samples
+    ? t(currentCode() === '202' && count ? 'success' : 'tryNext')
+    : t(demo ? 'noteDemo' : 'note')
   $('capture').disabled = status !== 'online' || capturing || busy
   if (capturing || busy) $('capture').querySelector('span').textContent = t('busy')
   $('hint').textContent = t(({ online: 'start', offline: 'disconnected', locked: 'unlock' })[status] || status)
-  $('frame').alt = t('photo')
+  $('frame').alt = samples ? t('samplePhoto') + ' ' + currentCode() : t('photo')
   $('mode').textContent = demo ? 'DEMO' : 'OV2640'
   $('expandBtn').title = t($('viewport').classList.contains('zoom') ? 'close' : 'expand')
   $('expandBtn').setAttribute('aria-label', $('expandBtn').title)
@@ -109,6 +134,12 @@ function fit() {
 }
 new ResizeObserver(fit).observe($('viewport'))
 
+function nextSample() {
+  const base64 = samples[count % samples.length]
+  const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0))
+  return new Response(bytes, { headers: { 'Content-Type': 'image/jpeg' } })
+}
+
 async function capture() {
   if ($('capture').disabled) return
   capturing = true
@@ -116,7 +147,7 @@ async function capture() {
   update()
   let next
   try {
-    const res = await fetch('/api/capture', { method: 'POST', headers: headers(), signal: AbortSignal.timeout(20000) })
+    const res = samples ? nextSample() : await fetch('/api/capture', { method: 'POST', headers: headers(), signal: AbortSignal.timeout(20000) })
     if (!res.ok) {
       error = (await res.json()).error || 'failed'
       return
@@ -134,7 +165,7 @@ async function capture() {
     $('number').textContent = '#' + String(++count).padStart(4, '0')
     $('resolution').textContent = preview.naturalWidth + ' × ' + preview.naturalHeight
     $('size').textContent = (blob.size / 1024).toFixed(1) + ' KiB'
-    $('latency').textContent = res.headers.get('X-Capture-Ms') + ' ms'
+    $('latency').textContent = samples ? currentCode() : res.headers.get('X-Capture-Ms') + ' ms'
     $('time').textContent = new Date().toTimeString().slice(0, 8)
     $('rotateBtn').disabled = $('download').disabled = $('expandBtn').disabled = false
     $('flash').classList.remove('snap')
@@ -146,7 +177,7 @@ async function capture() {
   } finally {
     capturing = false
     update()
-    void poll()
+    if (!samples) void poll()
   }
 }
 
@@ -164,7 +195,7 @@ $('download').onclick = () => {
   link.href = url
   link.click()
 }
-$('pair').onsubmit = event => {
+if (!samples) $('pair').onsubmit = event => {
   event.preventDefault()
   token = $('token').value.trim()
   $('token').value = ''
@@ -172,7 +203,8 @@ $('pair').onsubmit = event => {
 }
 for (const lang of ['en', 'zh']) $(lang).onclick = () => {
   language = lang
-  localStorage.setItem('rig-language', lang)
+  try { localStorage.setItem('rig-language', lang) } catch { /* Session-only preference. */ }
+  if (samples) location.hash = 'lang=' + lang
   update()
 }
 document.addEventListener('keydown', event => {
@@ -181,5 +213,12 @@ document.addEventListener('keydown', event => {
   event.preventDefault()
   if (!event.repeat) void capture()
 })
-update()
-void poll()
+if (samples) {
+  demo = true
+  status = 'online'
+  update()
+  void capture()
+} else {
+  update()
+  void poll()
+}
