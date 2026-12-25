@@ -1,0 +1,41 @@
+name: OpenPhoneRig checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  node:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - if: matrix.node == 24
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:ui
+  firmware:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: arduino/setup-arduino-cli@v2
+        with:
+          version: 1.6.1
+      - name: Install ESP32 core and camera transport
+        run: |
+          INDEX=https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index --additional-urls "$INDEX"
+          arduino-cli core install esp32:esp32@3.3.13 --additional-urls "$INDEX"
+          arduino-cli lib install WebSockets@2.7.2
+      - run: npm run firmware:check

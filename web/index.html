@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenPhoneRig · Camera console</title>
+  <link rel="icon" href="/icon.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+    <symbol id="cam" viewBox="0 0 24 24"><path d="M3 6h4l2-3h6l2 3h4q1.5 0 1.5 2v11q0 2-2 2h-17q-2 0-2-2V8q0-2 1.5-2Z"/><circle cx="12" cy="13" r="4"/></symbol>
+    <symbol id="rotate" viewBox="0 0 24 24"><path d="M21 10A9 9 0 1 0 20 17M21 4v6h-6"/></symbol>
+    <symbol id="save" viewBox="0 0 24 24"><path d="M3 16v3q0 2 2 2h14q2 0 2-2v-3M12 3v12m-5-5 5 5 5-5"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
+    <symbol id="chip" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></symbol>
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.2"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <div class="brand"><img src="/icon.svg" width="34" height="34" alt="">OpenPhoneRig <small>v0.1.0</small></div>
+      <nav><a href="/guide" target="_blank" rel="noopener"><svg><use href="#book"/></svg><span data-label="guide"></span></a>
+        <div class="languages"><button id="en" lang="en">EN</button><button id="zh" lang="zh">中文</button></div>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="headline">
+      <h1 data-label="console"></h1><div id="status" role="status"></div>
+    </div>
+    <form id="pair" hidden>
+      <label for="token" data-label="token"></label>
+      <input id="token" type="password" placeholder="OPERATOR_TOKEN" required autocomplete="off" spellcheck="false">
+      <button data-label="connect"></button>
+    </form>
+    <div class="layout">
+      <section id="viewport" aria-label="Camera">
+        <div id="empty"><svg><use href="#cam"/></svg><p id="hint"></p></div>
+        <img id="frame" alt="" hidden>
+        <div id="badge" hidden><span id="number"></span><span id="mode"></span></div>
+        <button id="expandBtn" disabled><svg><use href="#expand"/></svg></button>
+        <div id="flash"></div>
+      </section>
+      <aside>
+        <section class="controls">
+          <div class="device">
+            <div class="chip"><svg><use href="#chip"/></svg></div>
+            <div><h2 id="device"></h2><span id="connection"></span></div>
+          </div>
+          <button class="primary" id="capture" disabled>
+            <svg><use href="#cam"/></svg><span data-label="capture"></span><kbd data-label="space"></kbd>
+          </button>
+          <div class="actions">
+            <button id="rotateBtn" disabled><svg><use href="#rotate"/></svg><span data-label="rotate"></span></button>
+            <button id="download" disabled><svg><use href="#save"/></svg><span data-label="download"></span></button>
+          </div>
+        </section>
+        <section class="details">
+          <h2 data-label="latest"></h2>
+          <dl aria-live="polite">
+            <div><dt data-label="resolution"></dt><dd id="resolution">—</dd></div>
+            <div><dt data-label="size"></dt><dd id="size">—</dd></div>
+            <div><dt data-label="latency"></dt><dd id="latency">—</dd></div>
+            <div><dt data-label="time"></dt><dd id="time">—</dd></div>
+          </dl>
+        </section>
+      </aside>
+    </div>
+    <div class="foot"><svg><use href="#info"/></svg><span id="note"></span></div>
+    <p id="error" role="alert" hidden></p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "name": "openphonerig",
+  "version": "0.1.0",
+  "description": "Capture a phone screen with a Wi-Fi ESP32-S3 camera, an HTTP API and a browser console.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20.19" },
+  "scripts": {
+    "start": "node src/main.js",
+    "demo": "node src/main.js --demo",
+    "setup": "node scripts/setup.js",
+    "inspect": "node scripts/inspect.js",
+    "test": "node --test test/*.test.js",
+    "test:ui": "playwright test",
+    "firmware:check": "node scripts/check-firmware.js"
+  },
+  "dependencies": {
+    "sharp": "0.35.6",
+    "ws": "8.23.4"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}

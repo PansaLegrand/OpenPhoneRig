@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenPhoneRig · Quick guide · 快速指南</title>
+<style>
+*{box-sizing:border-box}
+body{max-width:850px;margin:auto;padding:26px clamp(18px,4vw,44px) 60px;font:16px/1.65 system-ui,sans-serif;color:#22252a;background:#fafafa;overflow-wrap:anywhere}
+header,nav{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{border-bottom:1px solid #ddd;padding-bottom:14px;margin-bottom:38px}
+b{letter-spacing:-.4px;font-size:19px}b:before{content:"◉";color:#eb471e;margin-right:6px}
+a{color:#b33819;text-underline-offset:3px}nav a{font-size:14px}
+h1{font-size:clamp(27px,5vw,42px);letter-spacing:-1px;line-height:1.2;margin-bottom:12px}
+h2{font-size:21px;margin-top:30px}p{margin:10px 0;color:#45484d}
+pre,code{font:14px/1.65 ui-monospace,monospace;border-radius:5px;background:#eceef0;padding:3px 5px}
+pre{color:#fff;background:#24272c;padding:16px 20px;border-radius:12px;white-space:pre-wrap}
+ol,ul{padding-left:22px}li{margin:8px 0}
+figure{margin:23px 0;padding:24px 8px 16px;background:#222529;color:white;border-radius:16px;text-align:center}
+svg{width:min(100%,630px);display:block;margin:auto}figcaption{color:#dadce0;font-size:13px;padding:8px}
+article{scroll-margin-top:140px}#zh{display:none}#zh:target{display:block}#zh:target~#en{display:none}
+details{padding:10px 0;border-top:1px solid #ddd}summary{font-weight:600;cursor:pointer}
+aside{padding:14px 18px;background:#fff1e8;border-radius:10px;color:#82381d}
+@media print{header nav{display:none}figure,pre{print-color-adjust:exact}h2{break-after:avoid}}
+</style>
+</head>
+<body>
+<header><b>OpenPhoneRig</b><nav><a href="#en">EN</a><a href="#zh">中文</a></nav></header>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg"><symbol id="diagram" viewBox="0 0 560 164">
+  <g fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round">
+    <rect x="33" y="13" width="60" height="105" rx="11"/><path d="M51 105h24"/>
+    <rect x="226" y="24" width="105" height="82" rx="10"/><circle cx="278" cy="65" r="25"/>
+    <path stroke="#888e94" stroke-dasharray="4 6" stroke-width="6" d="M236 34h85m-85 62h85"/>
+    <rect x="437" y="22" width="104" height="78" rx="7"/><path d="M459 114h60m-30-14v14"/>
+    <path stroke="#ff895c" d="M106 65h101m-10-9 10 9-10 9m149-19h75l-9-9m9 30h-75l9 9"/>
+    <circle cx="278" cy="65" r="13" fill="#ff6230" stroke="none"/>
+  </g>
+  <g font-family="system-ui,sans-serif" font-size="17" text-anchor="middle" fill="#fff">
+    <text x="63" y="150">Phone</text><text x="278" y="150">ESP32-S3</text><text x="489" y="150">Node.js</text>
+    <text x="155" y="48" fill="#ffb297">OV2640</text><text x="383" y="40" fill="#ffb297">JPEG</text><text x="383" y="107" fill="#ffb297">Capture</text>
+  </g>
+</symbol></svg>
+<article id="zh" lang="zh">
+<h1>用摄像头拍下手机屏幕</h1>
+<p>把手机放在摄像头下方。每当你点击「拍摄画面」，ESP32-S3 就会通过 Wi-Fi 把一张 JPEG 传给电脑上的 Node.js 服务。手机无需安装应用。这个版本只支持拍照。</p>
+<figure><svg viewBox="0 0 560 164" role="img" aria-label="手机屏幕、摄像头与电脑之间的连接"><use href="#diagram"/></svg><figcaption>开发板主动连接服务器。电脑发送拍照指令，摄像头返回原图。</figcaption></figure>
+<h2>01　没有硬件也能试</h2>
+<p>安装 Node.js 22 或 24，在项目目录打开终端。</p>
+<pre>npm ci
+npm run demo</pre>
+<p>打开 <a href="http://127.0.0.1:3000">本机控制台</a>。模拟器自动拍第一张。按空格或点「拍摄画面」，观察 101 和 202 交替显示。旋转只改变预览。下载保存原始 JPEG。按 Ctrl+C 停止。</p>
+<h2>02　准备硬件</h2>
+<ul><li><a href="https://www.electrodragon.com/product/esp32-s3-mini-cam-development-board-ov2640-n16r8/">ElectroDragon NWI1249</a>，ESP32-S3 Mini CAM N16R8，带 OV2640。其他型号先核对<a href="https://w2.electrodragon.com/Board-dat/NWI/NWI1249-dat/NWI1249-dat.md">引脚表</a>。</li>
+<li>一根能传数据的 USB-C 线、稳定的 USB 供电、可调俯拍支架和受信任的 2.4 GHz 无线网络。</li></ul>
+<h2>03　配对并启动服务器</h2>
+<pre>ipconfig getifaddr en0
+npm run setup
+npm start</pre>
+<p>第一行用于查询 Mac 的局域网地址。若没有输出，请在系统设置中查看 Wi-Fi 的 IP 地址。输入该地址、网络名和密码。配置程序创建 <code>.env</code> 与 <code>firmware/PhoneRig/config.h</code>。打开终端显示的地址，用 .env 中的 OPERATOR_TOKEN 解锁控制台。</p>
+<aside>默认 HTTP 和 WS 使用明文，仅限可信的隔离局域网。不要转发端口。配置文件和刷写后的固件都含有凭证，请勿分享。</aside>
+<h2>04　把固件写入开发板</h2>
+<ol><li>打开 <a href="https://www.arduino.cc/en/software/">Arduino IDE</a>，在首选项中的 Additional Boards Manager URLs 添加下面的地址。</li></ol>
+<pre>https://espressif.github.io/arduino-esp32/package_esp32_index.json</pre>
+<ol start="2"><li>在开发板管理器安装 esp32 by Espressif Systems 3.3.13，在库管理器安装 WebSockets by Markus Sattler 2.7.2。</li>
+<li>用数据线连接板上的 TTL / CH340 串口，打开 <code>firmware/PhoneRig/PhoneRig.ino</code>。选择对应端口和 ESP32S3 Dev Module。</li>
+<li>设 Flash Size 为 16MB，PSRAM 为 OPI PSRAM，USB CDC On Boot 为 Disabled，Upload Mode 为 UART0 / Hardware CDC，分区选择 16M Flash (3MB APP/9.9MB FATFS)。</li>
+<li>点击 Upload，再打开 115200 波特的串口监视器，按一下复位。依次检查 camera ready、wifi connected 和 ws connected。</li></ol>
+<h2>05　验收实机</h2>
+<p>在手机备忘录写 101，拍照后改为 202 再拍一次。确认四角完整、小字清晰、第二张已更新。拔插开发板电源，再拍一次测试自动重连。先用无隐私内容测试。</p>
+<details><summary>设备没有上线</summary><p>检查电缆、串口日志、2.4 GHz 网络、IP 地址、电脑防火墙以及路由器是否启用了客户端隔离。重新配对后需要把新的 config.h 编译并刷入开发板。</p></details>
+<details><summary>画面模糊或出现条纹</summary><p>调整距离、对焦和手机亮度，避免反光。用下载的原图判断可读性。初始化失败先检查 PSRAM 设置、供电和引脚。</p></details>
+</article>
+<article id="en">
+<h1>Photograph a phone screen</h1>
+<p>Place a phone under the camera. Click Capture frame to request one JPEG over Wi-Fi from the ESP32-S3. The phone needs no app. This release supports still images only.</p>
+<figure><svg viewBox="0 0 560 164" role="img" aria-label="Phone, camera and server diagram"><use href="#diagram"/></svg><figcaption>The board connects to Node.js. The server requests a frame and receives the original JPEG.</figcaption></figure>
+<h2>01　Try the simulator</h2>
+<p>Install Node.js 22 or 24. In the project directory, run</p>
+<pre>npm ci
+npm run demo</pre>
+<p>Open the <a href="http://127.0.0.1:3000">local console</a>. Demo mode takes the first picture automatically. Press Space or click Capture frame to switch between codes 101 and 202. Rotate changes only the preview. Download saves the original JPEG. Stop with Ctrl+C.</p>
+<h2>02　Prepare the hardware</h2>
+<ul><li><a href="https://www.electrodragon.com/product/esp32-s3-mini-cam-development-board-ov2640-n16r8/">ElectroDragon NWI1249</a>, an ESP32-S3 Mini CAM N16R8 with OV2640. Check the <a href="https://w2.electrodragon.com/Board-dat/NWI/NWI1249-dat/NWI1249-dat.md">pin map</a> before substituting another board.</li>
+<li>A USB-C data cable, stable USB power, an adjustable overhead mount and a trusted 2.4 GHz Wi-Fi network.</li></ul>
+<h2>03　Pair the camera</h2>
+<pre>ipconfig getifaddr en0
+npm run setup
+npm start</pre>
+<p>The first line gets the LAN address on many Macs. If blank, check the Wi-Fi details in System Settings. Enter that address, SSID and password. Setup creates <code>.env</code> and <code>firmware/PhoneRig/config.h</code>. Open the printed URL and enter OPERATOR_TOKEN from .env.</p>
+<aside>HTTP and WS are unencrypted. Use an isolated trusted LAN only. Keep ports private. Both config files and flashed binaries contain credentials.</aside>
+<h2>04　Flash the board</h2>
+<p>In <a href="https://www.arduino.cc/en/software/">Arduino IDE</a> preferences add this entry under Additional Boards Manager URLs.</p>
+<pre>https://espressif.github.io/arduino-esp32/package_esp32_index.json</pre>
+<ol><li>Install esp32 by Espressif Systems 3.3.13 via Boards Manager and WebSockets by Markus Sattler 2.7.2 via Library Manager.</li>
+<li>Use the TTL / CH340 USB port. Open <code>firmware/PhoneRig/PhoneRig.ino</code>. Select its port and ESP32S3 Dev Module.</li>
+<li>Select 16MB Flash Size, OPI PSRAM, USB CDC On Boot Disabled, UART0 / Hardware CDC upload mode and 16M Flash (3MB APP/9.9MB FATFS).</li>
+<li>Upload, open Serial Monitor at 115200 and reset. Look for camera ready, wifi connected and ws connected in order.</li></ol>
+<h2>05　Check the result</h2>
+<p>Photograph a note reading 101. Change it to 202 and capture again. Look for all four corners, readable fine text and a fresh second image. Power cycle the board and check reconnection. Use non-sensitive test content.</p>
+<details><summary>Device offline</summary><p>Check the cable, serial logs, 2.4 GHz Wi-Fi, LAN address, firewall and access point isolation. After pairing again, recompile and flash the new config.h.</p></details>
+<details><summary>Blurry or banded images</summary><p>Adjust height, focus, brightness and reflections. Inspect the original download. Check PSRAM, power and pin assignments if camera initialization fails.</p></details>
+</article>
+</body>
+</html>
